@@ -1,0 +1,85 @@
+# -- coding: utf-8 --
+# Greeting Program for Anjani's Nana-Nani
+
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+import os
+from datetime import datetime
+
+child_name = "Anjani"
+sender_name = "Suman Kumar Rohit"
+sender_tag  = "Advocate, Patna High Court"
+
+title_text  = "नाना-नानी जी को सादर प्रणाम 🙏"
+body_lines = [
+    "आज हमारे प्यारे Anjani ने अपना पहला",
+    "Python प्रोग्राम लिखा है।",
+    "उसने सबसे पहले नाना-नानी को याद किया",
+    "और आशीर्वाद माँगा।",
+    "",
+    "आपके आशीर्वाद से वह और सीखता रहेगा,",
+    "और आपका नाम रोशन करेगा। 🌟"
+]
+footer_text = "सादर, " + sender_name + " — " + sender_tag
+
+FONT_CANDIDATES = [
+    r"C:\Windows\Fonts\Nirmala.ttf",
+    r"C:\Windows\Fonts\Mangal.ttf",
+    r"C:\Windows\Fonts\Arial.ttf"
+]
+
+def load_font(size):
+    for path in FONT_CANDIDATES:
+        if os.path.exists(path):
+            try:
+                return ImageFont.truetype(path, size)
+            except:
+                pass
+    return ImageFont.load_default()
+
+W, H = 1080, 1350
+img = Image.new("RGB", (W, H), "#F5F7FF")
+draw = ImageDraw.Draw(img)
+
+for y in range(H):
+    shade = int(245 - (y / H) * 20)
+    draw.line([(0, y), (W, y)], fill=(shade, shade, 255))
+
+margin = 60
+card = Image.new("RGB", (W - 2*margin, H - 2*margin), "white")
+mask = Image.new("L", card.size, 0)
+mask_draw = ImageDraw.Draw(mask)
+mask_draw.rounded_rectangle([(0,0),(card.size[0]-1, card.size[1]-1)], radius=40, fill=255)
+img.paste(card, (margin, margin), mask)
+
+title_font  = load_font(64)
+body_font   = load_font(40)
+name_font   = load_font(46)
+small_font  = load_font(30)
+
+title_y = margin + 40
+draw.text((W//2, title_y), title_text, font=title_font, fill="#333333", anchor="ma")
+
+draw.line([(margin+80, title_y+70), (W-margin-80, title_y+70)], fill="#D0D7FF", width=3)
+
+y = title_y + 120
+for line in body_lines:
+    draw.text((W//2, y), line, font=body_font, fill="#444444", anchor="ma")
+    y += body_font.size + 12
+
+y += 20
+special = f"With love, {child_name} ❤️"
+draw.text((W//2, y), special, font=name_font, fill="#1F4B99", anchor="ma")
+
+draw.text((W//2, H - margin - 80), footer_text, font=small_font, fill="#666666", anchor="ma")
+
+today = datetime.now().strftime("%d-%m-%Y")
+draw.text((W - margin - 10, H - margin - 40), today, font=small_font, fill="#999999", anchor="ra")
+
+png_path = "Anjani_NanaNani_Greeting.png"
+pdf_path = "Anjani_NanaNani_Greeting.pdf"
+
+img.save(png_path, "PNG")
+img.convert("RGB").save(pdf_path, "PDF", resolution=300)
+
+print("Greeting prepared:", os.path.abspath(png_path))
+print("Greeting prepared:", os.path.abspath(pdf_path))
